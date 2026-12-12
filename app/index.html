@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ogden's Basic English · 850 词学习手册</title>
+<meta name="description" content="Ogden Basic English 850 词学习手册，中英双语、可发音、可卡片练习。">
+<meta name="theme-color" content="#faf6ed">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ 设计令牌（对齐原站配色） ============ */
+:root {
+  --bg: #faf6ed;           /* 米纸底色 */
+  --bg-elev: #fffdf7;      /* 卡片 */
+  --ink: #1c1917;
+  --ink-soft: #44403c;
+  --ink-faint: #78716c;
+  --line: #e7e2d4;
+  --line-soft: #efe9da;
+  --op: #b45309;  --op-bg: rgba(180, 83, 9, 0.1);
+  --gt: #166534;  --gt-bg: rgba(22, 101, 52, 0.1);
+  --pt: #a16207;  --pt-bg: rgba(161, 98, 7, 0.1);
+  --qg: #1e40af;  --qg-bg: rgba(30, 64, 175, 0.08);
+  --qo: #7c3aed;  --qo-bg: rgba(124, 58, 237, 0.08);
+  --hover-bg: #fff;
+  --nav-bg: rgba(250, 246, 237, 0.92);
+  --hero-bg: linear-gradient(180deg, #f5efe0 0%, var(--bg) 100%);
+  --accent: #b45309;
+  --shadow-soft: 0 1px 2px rgba(28,25,23,0.04), 0 8px 24px rgba(28,25,23,0.04);
+  --shadow: var(--shadow-soft);
+  /* 兼容旧引用 */
+  --paper: var(--bg);
+  --card: var(--bg-elev);
+  --ink-mid: var(--ink-soft);
+  --accent-soft: var(--hover-bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12100e; --bg-elev: #1b1815; --ink: #f5efe0; --ink-soft: #d8cfbd;
+    --ink-faint: #a8a29e; --line: #38332c; --line-soft: #2a261f;
+    --op-bg: rgba(180, 83, 9, 0.18); --gt-bg: rgba(22, 101, 52, 0.22);
+    --pt-bg: rgba(161, 98, 7, 0.2); --qg-bg: rgba(30, 64, 175, 0.24);
+    --qo-bg: rgba(124, 58, 237, 0.22);
+    --hover-bg: #24201b;
+    --nav-bg: rgba(18, 16, 14, 0.92);
+    --hero-bg: linear-gradient(180deg, #1f1a15 0%, var(--bg) 100%);
+    --shadow-soft: 0 1px 2px rgba(0,0,0,0.22), 0 12px 28px rgba(0,0,0,0.18);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12100e; --bg-elev: #1b1815; --ink: #f5efe0; --ink-soft: #d8cfbd;
+  --ink-faint: #a8a29e; --line: #38332c; --line-soft: #2a261f;
+  --op-bg: rgba(180, 83, 9, 0.18); --gt-bg: rgba(22, 101, 52, 0.22);
+  --pt-bg: rgba(161, 98, 7, 0.2); --qg-bg: rgba(30, 64, 175, 0.24);
+  --qo-bg: rgba(124, 58, 237, 0.22);
+  --hover-bg: #24201b;
+  --nav-bg: rgba(18, 16, 14, 0.92);
+  --hero-bg: linear-gradient(180deg, #1f1a15 0%, var(--bg) 100%);
+  --shadow-soft: 0 1px 2px rgba(0,0,0,0.22), 0 12px 28px rgba(0,0,0,0.18);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Serif SC', sans-serif;
+  font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+[hidden] { display: none !important; }
+
+.wrap { max-width: 1280px; margin: 0 auto; }
+
+/* ============ Hero 头部（仅副标题与出处行，大标题已按要求移除） ============ */
+.hero {
+  background: var(--hero-bg);
+  border-bottom: 1px solid var(--line);
+  padding: 26px 32px 22px;
+  text-align: center;
+}
+.subtitle {
+  font-family: 'Noto Serif SC', serif; font-size: 17px;
+  color: var(--ink-soft); margin-bottom: 4px;
+}
+.meta {
+  font-size: 12px; color: var(--ink-faint);
+  letter-spacing: 0.05em; text-transform: uppercase; margin-top: 6px;
+}
+
+/* ============ 导航工具栏 ============ */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--nav-bg);
+  backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 32px;
+}
+.nav-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(220px, 240px) minmax(0, 1fr);
+  grid-template-areas:
+    "search pills"
+    "controls controls";
+  align-items: start;
+  gap: 8px 12px;
+}
+@media (max-width: 900px) {
+  .nav-inner {
+    grid-template-columns: 1fr;
+    grid-template-areas: "search" "pills" "controls";
+  }
+  .nav { padding: 12px 16px; }
+}
+.filter-row { display: contents; }
+.search { min-width: 0; position: relative; grid-area: search; }
+.search svg {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--ink-faint); pointer-events: none;
+}
+#q {
+  width: 100%; padding: 10px 40px 10px 40px;
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: 999px;
+  color: var(--ink); font-family: inherit; font-size: 14px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+#q:focus { border-color: var(--ink-faint); }
+kbd {
+  font: 11px 'Inter'; color: var(--ink-faint);
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+  padding: 0 5px; background: var(--bg-elev);
+}
+.search-hint {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.pills {
+  display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; grid-area: pills;
+}
+.pill {
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  padding: 6px 12px; min-height: 34px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg-elev); color: var(--ink-soft);
+  cursor: pointer; transition: all .15s; user-select: none; white-space: nowrap;
+  display: inline-flex; align-items: center;
+}
+.pill:hover { background: var(--hover-bg); border-color: var(--ink-faint); }
+.pill.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.pill.active[data-cat="op"] { background: var(--op); border-color: var(--op); color: #fff; }
+.pill.active[data-cat="gt"] { background: var(--gt); border-color: var(--gt); color: #fff; }
+.pill.active[data-cat="pt"] { background: var(--pt); border-color: var(--pt); color: #fff; }
+.pill.active[data-cat="qg"] { background: var(--qg); border-color: var(--qg); color: #fff; }
+.pill.active[data-cat="qo"] { background: var(--qo); border-color: var(--qo); color: #fff; }
+.pill .n { opacity: .7; font-variant-numeric: tabular-nums; margin-left: 4px; }
+
+.nav-controls {
+  grid-area: controls; width: 100%;
+  display: flex; align-items: center; justify-content: flex-start;
+  flex-wrap: wrap; gap: 8px;
+}
+.toggle-group {
+  display: flex; align-items: center;
+  background: var(--bg-elev); border: 1px solid var(--line);
+  border-radius: 999px; padding: 2px; font-size: 11px; gap: 2px; min-height: 32px;
+}
+.toggle-group button {
+  border: none; display: inline-flex; align-items: center; justify-content: center;
+  gap: 5px; background: transparent; min-width: 30px; min-height: 26px;
+  padding: 3px 10px; border-radius: 999px; cursor: pointer;
+  color: var(--ink-faint); font-size: 11px; font-weight: 500;
+  transition: all .15s; font-family: inherit; white-space: nowrap;
+}
+.toggle-group button:hover { color: var(--ink); }
+.toggle-group button.active { background: var(--ink); color: var(--bg); }
+.toggle-group .tool-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 14px; font-weight: 700; line-height: 1;
+}
+.toggle-group .tool-icon svg { width: 13px; height: 13px; }
+.flash-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+  font-family: inherit; font-size: 11px; font-weight: 500;
+  padding: 3px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink-soft);
+  cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.flash-btn:hover { border-color: var(--ink-faint); color: var(--ink); background: var(--hover-bg); }
+.flash-btn svg { width: 14px; height: 14px; }
+
+.spacer { flex: 1; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink-soft);
+  cursor: pointer; transition: all .15s;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--ink-faint); background: var(--hover-bg); }
+.icon-btn svg { width: 17px; height: 17px; }
+.icon-btn.flashing { color: var(--accent); border-color: var(--accent); }
+
+/* 主题/口音弹出 */
+.pop {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 8px; min-width: 170px; z-index: 60;
+}
+.pop button {
+  display: flex; width: 100%; align-items: center; gap: 8px;
+  padding: 8px 10px; border: 0; background: none; color: var(--ink);
+  font: inherit; font-size: 13px; border-radius: 8px; cursor: pointer;
+}
+.pop button:hover { background: var(--hover-bg); }
+.pop button.active { color: var(--accent); font-weight: 600; }
+
+/* ============ 统计条 ============ */
+.stats {
+  display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: baseline;
+  padding: 24px 2px 4px; color: var(--ink-faint); font-size: 13px;
+}
+.stats b { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--ink); font-weight: 600; }
+
+/* ============ 卡片 ============ */
+main { padding: 0 2px 32px; }
+.section { padding: 22px 0 8px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px;
+  padding-bottom: 10px; border-bottom: 2px solid var(--ink);
+}
+.section-head h2 {
+  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-size: 32px;
+}
+.section-head .zh-sub { color: var(--ink-soft); font-size: 15px; font-family: 'Noto Serif SC', serif; }
+.section-head .count { color: var(--ink-faint); font-size: 12px; letter-spacing: .08em; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;
+}
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 18px 16px; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+  transition: border-color .15s, transform .15s;
+  display: flex; flex-direction: column;
+}
+.card:hover { transform: translateY(-1px); border-color: var(--ink-faint); }
+
+.card-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; margin-bottom: 10px;
+}
+.word-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.word-row .speak { width: 22px; height: 22px; margin-left: 0; }
+.word-row .speak svg { width: 12px; height: 12px; }
+.word {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif; font-weight: 600;
+  font-size: 28px; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink);
+  background: none; border: 0; cursor: pointer; padding: 0;
+}
+.word:hover { color: var(--accent); }
+.ipa {
+  color: var(--ink-faint); font-size: 11px; font-style: italic; letter-spacing: .03em;
+  min-height: 14px; margin-top: 1px; white-space: nowrap;
+}
+.tag {
+  font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  white-space: nowrap; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+}
+.tag[data-c="op"] { color: var(--op); background: var(--op-bg); }
+.tag[data-c="gt"] { color: var(--gt); background: var(--gt-bg); }
+.tag[data-c="pt"] { color: var(--pt); background: var(--pt-bg); }
+.tag[data-c="qg"] { color: var(--qg); background: var(--qg-bg); }
+.tag[data-c="qo"] { color: var(--qo); background: var(--qo-bg); }
+
+.speak {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--ink-faint); cursor: pointer;
+  padding: 0; margin-left: 4px; transition: all .15s; flex-shrink: 0;
+}
+.speak:hover { background: var(--bg); color: var(--ink); }
+.speak svg { width: 14px; height: 14px; pointer-events: none; }
+.speak.playing { color: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+.speak.speak-inline { width: 20px; height: 20px; margin-left: 0; opacity: .8; }
+.speak.speak-inline svg { width: 12px; height: 12px; }
+.speak.speak-inline:hover { opacity: 1; color: var(--ink); }
+
+.def-zh {
+  font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 500;
+  color: var(--ink); margin-bottom: 4px;
+}
+.core-sense {
+  margin: 8px 0 11px; padding: 7px 0 8px;
+  border-top: 1px dashed var(--line-soft); border-bottom: 1px dashed var(--line-soft);
+}
+.core-sense-label {
+  font-size: 10px; font-weight: 600; letter-spacing: .06em;
+  color: var(--ink-faint); line-height: 1.2; margin-bottom: 3px;
+}
+.core-sense-label em { font-style: italic; font-weight: 400; opacity: .72; margin-left: 4px; letter-spacing: 0; }
+.core-sense-text {
+  font-family: 'Noto Serif SC', serif; font-size: 13px; line-height: 1.45; color: var(--ink-soft);
+}
+.def-en { margin-bottom: 12px; }
+.def-en .lab {
+  font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ink-faint); line-height: 1.2; display: block; margin-bottom: 3px;
+}
+.def-en .lab em { font-style: italic; font-weight: 400; opacity: .72; margin-left: 4px; text-transform: none; }
+.def-en-body {
+  display: flex; align-items: flex-start; gap: 2px;
+  font-size: 13px; color: var(--ink-faint); font-style: italic; line-height: 1.4;
+}
+.example {
+  position: relative;
+  background: rgba(180, 83, 9, 0.04);
+  border-left: 2px solid var(--line);
+  padding: 8px 32px 8px 10px; border-radius: 0 6px 6px 0; margin-bottom: 10px;
+}
+.example .speak {
+  position: absolute; top: 6px; right: 4px; margin-left: 0;
+  width: 22px; height: 22px; background: var(--bg-elev);
+}
+.example .speak svg { width: 12px; height: 12px; }
+.card[data-cat="op"] .example { border-left-color: var(--op); background: rgba(180, 83, 9, 0.04); }
+.card[data-cat="gt"] .example { border-left-color: var(--gt); background: rgba(22, 101, 52, 0.04); }
+.card[data-cat="pt"] .example { border-left-color: var(--pt); background: rgba(161, 98, 7, 0.04); }
+.card[data-cat="qg"] .example { border-left-color: var(--qg); background: rgba(30, 64, 175, 0.04); }
+.card[data-cat="qo"] .example { border-left-color: var(--qo); background: rgba(124, 58, 237, 0.04); }
+.example .en { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--ink); line-height: 1.4; }
+.example .zh { font-family: 'Noto Serif SC', serif; font-size: 13px; color: var(--ink-soft); margin-top: 2px; line-height: 1.4; }
+.syns-header {
+  font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ink-faint); margin: 8px 0 4px;
+}
+.syns-header em { font-style: italic; font-weight: 400; opacity: .7; margin-left: 4px; text-transform: none; }
+.syns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0; }
+.syn {
+  border: 1px solid var(--line-soft); background: var(--bg); color: var(--ink-soft);
+  font: inherit; font-size: 11px; font-weight: 500; padding: 3px 10px; min-height: 0;
+  border-radius: 999px; cursor: pointer; transition: all .15s; user-select: none;
+  display: inline-flex; align-items: center;
+}
+.syn:hover { background: var(--hover-bg); border-color: var(--ink-faint); color: var(--ink); }
+.syn.active { background: var(--op); color: #fff; border-color: var(--op); }
+
+.syn-panel {
+  margin-top: 10px; padding: 10px 12px;
+  background: var(--bg); border: 1px solid var(--line-soft); border-radius: 8px;
+  font-size: 13px; animation: fadeIn .18s ease-out;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-2px); } }
+.syn-panel .sp-head {
+  display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;
+  padding-bottom: 6px; border-bottom: 1px dashed var(--line);
+}
+.syn-panel .sp-head b { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 16px; }
+.syn-panel .vs { color: var(--ink-faint); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.syn-panel .sp-body { color: var(--ink-soft); font-size: 12.5px; }
+
+#empty { text-align: center; color: var(--ink-faint); padding: 60px 0; font-size: 14px; }
+
+/* ============ 闪卡（对齐原版布局） ============ */
+.flash-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center;
+}
+.flash-overlay[hidden] { display: none; }
+.flash-topbar {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.flash-progress { font-size: 13px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.flash-topbar-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.flash-topbar-btns button {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line); background: transparent; color: var(--ink-soft);
+  border-radius: 999px; padding: 7px 14px; min-height: 34px;
+  font: inherit; font-size: 12px; cursor: pointer; transition: all .15s;
+}
+.flash-topbar-btns button:hover { color: var(--ink); border-color: var(--ink-faint); }
+.flash-topbar-btns button.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.flash-topbar-btns svg { width: 13px; height: 13px; }
+.flash-close-btn { color: #f87171 !important; border-color: #7f1d1d !important; }
+.flash-close-btn:hover { background: #ef4444 !important; color: #fff !important; }
+
+.flash-cat-nav {
+  width: 100%; border-bottom: 1px solid var(--line);
+  padding: 10px 20px 11px; box-sizing: border-box;
+  flex-shrink: 0;
+}
+.flash-cat-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.flash-cat-pills .pill {
+  display: inline-flex; align-items: center; min-height: 34px;
+  background: transparent; color: var(--ink-soft); border-color: var(--line);
+}
+.flash-cat-pills .pill:hover { background: var(--bg-elev); color: var(--ink); border-color: var(--ink-faint); }
+.flash-cat-pills .pill.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.flash-cat-pills .pill.active[data-cat="op"] { background: var(--op); border-color: var(--op); color: #fff; }
+.flash-cat-pills .pill.active[data-cat="gt"] { background: var(--gt); border-color: var(--gt); color: #fff; }
+.flash-cat-pills .pill.active[data-cat="pt"] { background: var(--pt); border-color: var(--pt); color: #fff; }
+.flash-cat-pills .pill.active[data-cat="qg"] { background: var(--qg); border-color: var(--qg); color: #fff; }
+.flash-cat-pills .pill.active[data-cat="qo"] { background: var(--qo); border-color: var(--qo); color: #fff; }
+.flash-cat-pills .pill.active[data-cat="all"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.flash-progressbar {
+  width: 100%; height: 4px; background: var(--line-soft); flex-shrink: 0;
+}
+.flash-progressbar-fill {
+  height: 100%; width: 0; background: var(--ink-faint);
+  transition: width .25s ease;
+}
+
+.flash-stage {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  width: 100%; padding: 20px 24px; perspective: 1200px; min-height: 0;
+}
+.flash-card-wrap {
+  width: 100%; max-width: 460px;
+  height: min(480px, max(300px, calc(100dvh - 300px)));
+  position: relative;
+}
+.flash-card-inner {
+  width: 100%; height: 100%; position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(.4,.2,.2,1);
+}
+.flash-card-wrap.flipped .flash-card-inner { transform: rotateY(180deg); }
+.flash-face {
+  position: absolute; inset: 0; border-radius: 18px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 22px; box-sizing: border-box;
+}
+.flash-front {
+  background: var(--bg-elev); border: 1px solid var(--line); cursor: pointer;
+}
+.flash-back {
+  background: var(--bg-elev); border: 1px solid var(--line);
+  transform: rotateY(180deg);
+  align-items: flex-start; justify-content: flex-start;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; cursor: default; text-align: left;
+}
+.flash-word-big {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: clamp(44px, 18vw, 70px); font-weight: 600;
+  color: var(--ink); text-align: center; line-height: 1;
+  border: 0; background: transparent; cursor: pointer; padding: 0;
+}
+.flash-word-big:hover { color: var(--ink-soft); }
+.flash-cat-badge {
+  margin-top: 10px; font-size: 11px; color: var(--ink-faint);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.flash-flip-btn, .flash-back-flip {
+  border: 1px solid var(--line); background: transparent; color: var(--ink-soft);
+  border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 12px;
+  cursor: pointer; transition: all .15s;
+}
+.flash-flip-btn { position: absolute; bottom: 18px; }
+.flash-flip-btn:hover, .flash-back-flip:hover { color: var(--ink); border-color: var(--ink-faint); }
+.flash-back-flip { color: var(--ink-soft); margin-top: auto; }
+.flash-back-flip:hover { background: var(--bg); }
+.flash-speak-front {
+  position: absolute; top: 14px; right: 14px;
+  background: transparent; border: 1px solid var(--line); color: var(--ink-faint);
+  border-radius: 50%; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s;
+}
+.flash-speak-front:hover { color: var(--ink); border-color: var(--ink-faint); }
+.flash-speak-front svg { width: 13px; height: 13px; pointer-events: none; }
+
+/* 背面（原版结构） */
+.flash-back-word {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 26px; font-weight: 600; color: var(--ink);
+  margin-bottom: 2px; display: flex; align-items: center; gap: 6px;
+}
+.flash-back-word .speak { margin-left: 0; }
+.flash-back-ipa { font-size: 11px; color: var(--ink-faint); font-style: italic; margin-bottom: 10px; }
+.flash-back-zh { font-size: 17px; color: var(--ink); font-family: 'Noto Serif SC', serif; margin-bottom: 4px; font-weight: 500; }
+.flash-back-core {
+  width: 100%; border-top: 1px dashed var(--line-soft); border-bottom: 1px dashed var(--line-soft);
+  padding: 7px 0; margin-bottom: 9px; color: var(--ink-soft);
+  font-family: 'Noto Serif SC', serif; font-size: 12px; line-height: 1.45;
+}
+.flash-back-core span {
+  display: block; color: var(--ink-faint); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.06em; margin-bottom: 2px;
+}
+.flash-back-def { width: 100%; margin-bottom: 10px; }
+.flash-back-def-label {
+  display: block; color: var(--ink-faint); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.06em; margin-bottom: 3px;
+}
+.flash-back-def-label em { font-style: italic; font-weight: 400; opacity: .72; margin-left: 4px; }
+.flash-back-en { font-size: 12px; color: var(--ink-soft); line-height: 1.5; display: flex; align-items: flex-start; gap: 2px; }
+.flash-back-ex {
+  font-size: 12px; color: var(--ink-soft); background: var(--bg);
+  border-left: 3px solid var(--line); padding: 7px 10px;
+  border-radius: 0 6px 6px 0; margin-bottom: 10px; line-height: 1.5; width: 100%;
+}
+.flash-back-ex .en { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; color: var(--ink); }
+.flash-back-ex small { color: var(--ink-faint); font-family: 'Noto Serif SC', serif; }
+.flash-back-syns { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.flash-back-syns-label { font-size: 9px; color: var(--ink-faint); font-weight: 600; letter-spacing: .06em; }
+.flash-back-syn {
+  font-size: 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px;
+  padding: 2px 9px; color: var(--ink-faint); cursor: pointer; font: inherit; font-size: 11px;
+}
+.flash-back-syn:hover { color: var(--ink); border-color: var(--ink-faint); background: var(--hover-bg); }
+
+.flash-nav {
+  width: 100%; max-width: 460px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px 14px; gap: 12px; flex-shrink: 0;
+}
+.flash-nav-btn {
+  border: 1px solid var(--line); background: transparent; color: var(--ink-soft);
+  border-radius: 999px; padding: 10px 22px; min-height: 44px;
+  font: inherit; font-size: 14px; cursor: pointer; transition: all .15s; flex: 1;
+}
+.flash-nav-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
+.flash-counter { font-size: 12px; color: var(--ink-faint); text-align: center; min-width: 64px; font-variant-numeric: tabular-nums; }
+.flash-hint-key { font-size: 10px; color: var(--ink-faint); text-align: center; padding-bottom: 8px; }
+@media (max-width: 640px) {
+  .flash-hint-key { display: none; }
+  .flash-topbar { padding: 10px 14px; }
+}
+
+/* ============ 页脚 ============ */
+footer { padding: 40px 0 30px; text-align: center; color: var(--ink-faint); font-size: 12px; }
+footer a { color: var(--ink-mid); }
+
+/* 主题切换渐隐 */
+.theme-fade {
+  position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0;
+  transition: opacity .26s;
+}
+.theme-fade.show { opacity: .55; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="subtitle">850 词学习手册 · 中英双语 · 可发音 · 可卡片练习</div>
+  <div class="meta">A controlled language designed by C.K. Ogden · 1930</div>
+</header>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="filter-row">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="搜索单词、释义或例句..." autocomplete="off">
+        <span class="search-hint"><kbd>/</kbd></span>
+      </div>
+      <div class="pills" id="pills" aria-label="分类导航">
+        <button type="button" class="pill active" data-cat="all" aria-pressed="true">All · 全部 <span class="n">850</span></button>
+        <button type="button" class="pill" data-cat="op" aria-pressed="false">Operations · 操作词 <span class="n">100</span></button>
+        <button type="button" class="pill" data-cat="gt" aria-pressed="false">General Things · 通用词 <span class="n">400</span></button>
+        <button type="button" class="pill" data-cat="pt" aria-pressed="false">Picturable · 图示词 <span class="n">200</span></button>
+        <button type="button" class="pill" data-cat="qg" aria-pressed="false">Qualities · 性质词 <span class="n">100</span></button>
+        <button type="button" class="pill" data-cat="qo" aria-pressed="false">Opposites · 反义对 <span class="n">50</span></button>
+      </div>
+    </div>
+    <div class="nav-controls" aria-label="辅助工具">
+      <div class="toggle-group" id="accent-group" title="发音口音">
+        <button data-accent="uk" class="active" aria-label="英式发音" title="英式发音"><span class="tool-icon">UK</span><span>英式</span></button>
+        <button data-accent="us" aria-label="美式发音" title="美式发音"><span class="tool-icon">US</span><span>美式</span></button>
+      </div>
+      <div class="toggle-group" id="theme-group" title="浅色 / 深色模式">
+        <button data-theme="light" aria-pressed="false" aria-label="浅色模式" title="浅色模式"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span>浅色</span></button>
+        <button data-theme="dark" aria-pressed="false" aria-label="深色模式" title="深色模式"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 14.4A8.5 8.5 0 0 1 9.6 3.1 8.5 8.5 0 1 0 20.9 14.4Z"/></svg></span><span>深色</span></button>
+      </div>
+      <div class="toggle-group" id="hans-group" title="切换简繁体中文">
+        <button data-mode="hans" class="active">简</button>
+        <button data-mode="hant">繁</button>
+      </div>
+      <button class="flash-btn" id="flash-btn" aria-label="打开卡片练习">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>
+        <span>卡片</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main"></main>
+<div id="empty" hidden>没有找到匹配的单词，换个关键词试试。</div>
+
+<footer>
+  依据 C.K. Ogden《Basic English: A General Introduction with Rules and Grammar》(1930) 词表 · 本地离线运行
+</footer>
+
+</div>
+
+<!-- 闪卡层 -->
+<div class="flash-overlay" id="flash-overlay" hidden>
+  <div class="flash-topbar">
+    <span class="flash-progress" id="flash-progress">1 / 850</span>
+    <div class="flash-topbar-btns">
+      <button id="flash-auto-btn" class="active" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>自动发音
+      </button>
+      <button id="flash-shuffle-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg>打乱顺序
+      </button>
+      <button class="flash-close-btn" id="flash-close-btn">✕ 退出</button>
+    </div>
+  </div>
+
+  <div class="flash-cat-nav" id="flash-cat-nav" aria-label="卡片分类">
+    <div class="flash-cat-pills">
+      <button class="pill active" type="button" data-cat="all" aria-pressed="true">All · 全部 <span class="n">850</span></button>
+      <button class="pill" type="button" data-cat="op" aria-pressed="false">Operations · 操作词 <span class="n">100</span></button>
+      <button class="pill" type="button" data-cat="gt" aria-pressed="false">General Things · 通用词 <span class="n">400</span></button>
+      <button class="pill" type="button" data-cat="pt" aria-pressed="false">Picturable · 图示词 <span class="n">200</span></button>
+      <button class="pill" type="button" data-cat="qg" aria-pressed="false">Qualities · 性质词 <span class="n">100</span></button>
+      <button class="pill" type="button" data-cat="qo" aria-pressed="false">Opposites · 反义对 <span class="n">50</span></button>
+    </div>
+  </div>
+  <div class="flash-progressbar"><div class="flash-progressbar-fill" id="flash-progressbar-fill"></div></div>
+
+  <div class="flash-stage">
+    <div class="flash-card-wrap" id="flash-card-wrap">
+      <div class="flash-card-inner" id="flash-card">
+        <div class="flash-face flash-front">
+          <button class="flash-speak-front" id="fc-speak-btn" aria-label="发音"></button>
+          <button class="flash-word-big speak-text" id="fc-word" data-text="" data-rate="0.85" aria-label="读单词">...</button>
+          <div class="flash-cat-badge" id="fc-cat"></div>
+          <button class="flash-flip-btn" type="button">查看释义</button>
+        </div>
+        <div class="flash-face flash-back" id="fc-back"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flash-nav">
+    <button class="flash-nav-btn" id="flash-prev">← 上一个</button>
+    <span class="flash-counter" id="flash-counter">1 / 850</span>
+    <button class="flash-nav-btn" id="flash-next">下一个 →</button>
+  </div>
+  <div class="flash-hint-key">← → 方向键切换 · 空格翻转 · Esc 退出</div>
+</div>
+
+<script>
+/* 首帧主题：仅浅/深两态（无"跟随系统"），渲染前定型避免闪烁 */
+(function() {
+  try {
+    const saved = localStorage.getItem('ogdenTheme');
+    document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+  } catch (e) {
+    document.documentElement.dataset.theme = 'light';
+  }
+})();
+</script>
+<script src="data.js?v=7"></script>
+<script src="tts.js?v=7"></script>
+<script>
+/* ====== 基础数据 ====== */
+const TAGS = { op: 'OP', gt: 'GT', pt: 'PT', qg: 'QG', qo: 'OPP' };
+const CAT_SHORT = { op: '操作词', gt: '通用词', pt: '图示词', qg: '性质词', qo: '反义对' };
+const CAT_COUNT = { op: 100, gt: 400, pt: 200, qg: 100, qo: 50, all: 850 };
+const CAT_FULL = {
+  op: ['Operations', '操作词 · 动词、介词、代词、连词等'],
+  gt: ['General Things', '一般事物 · 抽象名词'],
+  pt: ['Picturable Things', '可画名词 · 具体可视的事物'],
+  qg: ['Qualities · General', '一般性质 · 形容词'],
+  qo: ['Qualities · Opposites', '对立性质 · 反义形容词'],
+};
+const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const SPEAKER_SVG_SM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+
+function escapeAttr(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ====== 简繁切换（懒加载 OpenCC） ====== */
+let zhMode = 'hans';
+let openccConvert = null;
+
+async function loadOpenCC() {
+  if (openccConvert) return openccConvert;
+  await new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js';
+    s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  openccConvert = OpenCC.Converter({ from: 'cn', to: 'tw' });
+  return openccConvert;
+}
+
+function toDisplayZh(text) {
+  const value = text || '';
+  return (zhMode === 'hant' && openccConvert) ? openccConvert(value) : value;
+}
+
+function applyZhModeToDom() {
+  document.querySelectorAll('[data-zh]').forEach(el => {
+    el.textContent = toDisplayZh(el.dataset.zh);
+  });
+  document.querySelectorAll('#hans-group button').forEach(x =>
+    x.classList.toggle('active', x.dataset.mode === zhMode));
+}
+
+document.getElementById('hans-group').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-mode]');
+  if (!b) return;
+  const mode = b.dataset.mode;
+  if (mode === zhMode) return;
+  if (mode === 'hant') {
+    b.textContent = '…';
+    try { await loadOpenCC(); } catch (err) { b.textContent = '繁'; alert('简繁转换库加载失败，请检查网络'); return; }
+    b.textContent = '繁';
+  }
+  zhMode = mode;
+  try { localStorage.setItem('ogdenZhMode', zhMode); } catch (err) {}
+  applyZhModeToDom();
+});
+
+/* ====== 渲染全部词卡 ====== */
+const words = WORDS;
+
+function render(words) {
+  const grids = { op: [], gt: [], pt: [], qg: [], qo: [] };
+  for (const w of words) {
+    const synsHtml = (w.s || []).map(s =>
+      `<button class="syn" data-syn="${escapeAttr(s)}" data-main="${escapeAttr(w.w)}">${s}</button>`
+    ).join('');
+    const coreHtml = w.core ? `<div class="core-sense">
+      <div class="core-sense-label">核心意象 <em>Core Sense</em></div>
+      <div class="core-sense-text" data-zh="${escapeAttr(w.core)}">${toDisplayZh(w.core)}</div>
+    </div>` : '';    const card = `
+      <article class="card" data-cat="${w.c}" data-w="${escapeAttr(w.w)}">
+        <div class="card-head">
+          <div class="word-row">
+            <button class="word speak-text" data-text="${escapeAttr(w.w)}" data-rate="0.85" aria-label="读单词">${w.w}</button>
+            <button class="speak" data-text="${escapeAttr(w.w)}" data-rate="0.85" aria-label="读单词">${SPEAKER_SVG}</button>
+          </div>
+          <div class="ipa">${w.ipa || ''}</div>
+          <span class="tag" data-c="${w.c}">${TAGS[w.c]}</span>
+        </div>
+        <div class="def-zh" data-zh="${escapeAttr(w.zh)}">${toDisplayZh(w.zh)}</div>
+        ${coreHtml}
+        <div class="def-en">
+          <span class="lab">英文释义 <em>Definition</em></span>
+          <div class="def-en-body">
+            <button class="speak speak-inline" data-text="${escapeAttr(w.en)}" data-rate="0.9" aria-label="读英文释义">${SPEAKER_SVG_SM}</button>
+            <span>${w.en}</span>
+          </div>
+        </div>
+        <div class="example">
+          <button class="speak" data-text="${escapeAttr(w.ex)}" data-rate="1.0" aria-label="读例句">${SPEAKER_SVG_SM}</button>
+          <div class="en">${w.ex}</div>
+          <div class="zh" data-zh="${escapeAttr(w.exz)}">${toDisplayZh(w.exz)}</div>
+        </div>
+        ${synsHtml ? `<div class="syns-header">近义词 <em>Synonyms</em></div><div class="syns">${synsHtml}</div><div class="syn-panel" hidden></div>` : ''}
+      </article>`;
+    if (grids[w.c]) grids[w.c].push(card);
+  }
+  const main = document.getElementById('main');
+  let html = '';
+  for (const k of Object.keys(grids)) {
+    if (!grids[k].length) continue;
+    html += `
+      <section class="section" data-cat="${k}">
+        <div class="section-head">
+          <h2>${CAT_FULL[k][0]}</h2>
+          <span class="zh-sub">${CAT_FULL[k][1]}</span>
+          <span class="count">${grids[k].length} WORDS</span>
+        </div>
+        <div class="grid">${grids[k].join('')}</div>
+      </section>`;
+  }
+  main.innerHTML = html;
+}
+render(words);
+
+/* ====== 搜索 / 分类过滤 ====== */
+function filter() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const activeCat = document.querySelector('#pills .pill.active').dataset.cat;
+  let visible = 0;
+  document.querySelectorAll('.card').forEach(c => {
+    const w = c.dataset.w.toLowerCase();
+    const text = c.textContent.toLowerCase();
+    const matchQ = !q || w.includes(q) || text.includes(q);
+    const matchCat = activeCat === 'all' || c.dataset.cat === activeCat;
+    const show = matchQ && matchCat;
+    c.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.querySelectorAll('.section').forEach(s => {
+    const cat = s.dataset.cat;
+    const showSec = (activeCat === 'all' || activeCat === cat) &&
+                    s.querySelectorAll('.card:not([style*="display: none"])').length > 0;
+    s.style.display = showSec ? '' : 'none';
+  });
+  document.getElementById('empty').hidden = visible !== 0;
+}
+
+document.getElementById('q').addEventListener('input', filter);
+document.querySelectorAll('#pills .pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('#pills .pill').forEach(x => {
+      x.classList.remove('active');
+      x.setAttribute('aria-pressed', 'false');
+    });
+    p.classList.add('active');
+    p.setAttribute('aria-pressed', 'true');
+    filter();
+  });
+});
+
+/* ====== 事件委托：发音 / 近义词 ====== */
+document.addEventListener('click', e => {
+  const speakText = e.target.closest('.speak-text');
+  if (speakText) {
+    e.stopPropagation();
+    const text = speakText.dataset.text || speakText.textContent.trim();
+    const rate = parseFloat(speakText.dataset.rate) || 1.0;
+    TTS.speak(text, rate, speakText);
+    return;
+  }
+  const synBtn = e.target.closest('.syn');
+  if (synBtn) {
+    e.stopPropagation();
+    const syn = synBtn.dataset.syn;
+    const main = synBtn.dataset.main;
+    const card = synBtn.closest('.card');
+    const panel = card.querySelector('.syn-panel');
+    const wasActive = synBtn.classList.contains('active');
+    card.querySelectorAll('.syn.active').forEach(s => s.classList.remove('active'));
+    if (wasActive) { panel.hidden = true; return; }
+    synBtn.classList.add('active');
+    panel.hidden = false;
+    panel.innerHTML = `<div class="sp-head"><b>${syn}</b><span class="vs">vs</span><b>${main}</b>
+      <button class="speak speak-inline" data-text="${escapeAttr(syn)}" data-rate="0.85" aria-label="读近义词">${SPEAKER_SVG_SM}</button></div>
+      <div class="sp-body">两个词的细微差别，暂无详细对比——点击左侧喇叭可先听发音。</div>`;
+    TTS.speak(syn, 0.85, null);
+    return;
+  }
+  const speakBtn = e.target.closest('.speak');
+  if (speakBtn && !speakBtn.closest('.flash-overlay')) {
+    e.stopPropagation();
+    const text = speakBtn.dataset.text;
+    const rate = parseFloat(speakBtn.dataset.rate) || 1.0;
+    if (speakBtn.classList.contains('playing')) { TTS.stop(); return; }
+    TTS.speak(text, rate, speakBtn);
+    return;
+  }
+});
+
+/* ====== 口音切换（分段按钮） ====== */
+const accentGroup = document.getElementById('accent-group');
+accentGroup.addEventListener('click', e => {
+  const b = e.target.closest('button[data-accent]');
+  if (!b) return;
+  TTS.setAccent(b.dataset.accent);
+  accentGroup.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+});
+
+/* ====== 主题（分段按钮：浅色/深色） ====== */
+let appTheme = (() => {
+  try { return localStorage.getItem('ogdenTheme') === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; }
+})();
+
+function applyTheme(theme) {
+  appTheme = theme;
+  document.documentElement.dataset.theme = theme;
+  document.querySelectorAll('#theme-group button').forEach(b => {
+    const active = b.dataset.theme === theme;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
+  try { localStorage.setItem('ogdenTheme', theme); } catch (e) {}
+}
+
+const themeGroup = document.getElementById('theme-group');
+themeGroup.addEventListener('click', e => {
+  const b = e.target.closest('button[data-theme]');
+  if (!b) return;
+  applyTheme(b.dataset.theme);
+});
+applyTheme(appTheme);
+
+/* ====== 闪卡 ====== */
+const flashOverlay = document.getElementById('flash-overlay');
+const flashCardWrap = document.getElementById('flash-card-wrap');
+const flashCardInner = document.getElementById('flash-card');
+let flashCat = 'all', flashWords = [...words], flashIdx = 0;
+let flashAutoSpeak = (() => { try { return localStorage.getItem('ogdenFlashAuto') !== '0'; } catch (e) { return true; } })();
+
+function getHomeActiveCat() {
+  return document.querySelector('#pills .pill.active')?.dataset.cat || 'all';
+}
+
+function flashBuildBack(w) {
+  const spk = (txt, rate, label) => `<button class="speak speak-inline" data-text="${escapeAttr(txt)}" data-rate="${rate}" aria-label="${label}">${SPEAKER_SVG_SM}</button>`;
+  const coreStr = w.core ? `<div class="flash-back-core"><span>核心意象 Core Sense</span><div data-zh="${escapeAttr(w.core)}">${toDisplayZh(w.core)}</div></div>` : '';
+  const synsHtml = (w.s || []).map(s => `<button class="flash-back-syn speak-text" data-text="${escapeAttr(s)}" data-rate="0.85" aria-label="读近义词">${s}</button>`).join('');
+  const zhTxt = toDisplayZh(w.zh);
+  const spkWord = `<div class="flash-back-word">${spk(w.w, 0.85, '读单词')}<button class="speak-text" data-text="${escapeAttr(w.w)}" data-rate="0.85" aria-label="读单词">${w.w}</button></div>`;
+  const ipaStr = w.ipa ? `<div class="flash-back-ipa">${w.ipa}</div>` : '';
+  const defStr = `<div class="flash-back-def"><span class="flash-back-def-label">英文释义 <em>Definition</em></span><div class="flash-back-en">${spk(w.en, 0.9, '读释义')}<span>${w.en}</span></div></div>`;
+  const exStr = `<div class="flash-back-ex">${spk(w.ex, 1.0, '读例句')}<div class="en">${w.ex}</div><small data-zh="${escapeAttr(w.exz)}">${toDisplayZh(w.exz)}</small></div>`;
+  const synStr = synsHtml ? `<div class="flash-back-syns"><span class="flash-back-syns-label">近义词</span>${synsHtml}</div>` : '';
+  return `${spkWord}${ipaStr}<div class="flash-back-zh" data-zh="${escapeAttr(w.zh)}">${zhTxt}</div>${coreStr}${defStr}${exStr}${synStr}<button class="flash-back-flip" type="button">回到正面</button>`;
+}
+
+function flashRender(options = {}) {
+  const w = flashWords[flashIdx];
+  if (!w) return;
+  flashCardWrap.classList.remove('flipped');
+  const wordEl = document.getElementById('fc-word');
+  wordEl.textContent = w.w;
+  wordEl.dataset.text = w.w;
+  document.getElementById('fc-cat').textContent = TAGS[w.c] + ' · ' + CAT_SHORT[w.c];
+  const spkBtn = document.getElementById('fc-speak-btn');
+  spkBtn.innerHTML = SPEAKER_SVG_SM;
+  spkBtn.dataset.text = w.w;
+  spkBtn.dataset.rate = '0.85';
+  document.getElementById('fc-back').innerHTML = flashBuildBack(w);
+  const prog = `${flashIdx + 1} / ${flashWords.length}`;
+  document.getElementById('flash-progress').textContent = prog;
+  document.getElementById('flash-counter').textContent = prog;
+  const fill = document.getElementById('flash-progressbar-fill');
+  if (fill) fill.style.width = ((flashIdx + 1) / flashWords.length * 100) + '%';
+  if (options.autoSpeak && flashAutoSpeak) flashSpeakCurrent();
+}
+
+function flashSpeakCurrent() {
+  const w = flashWords[flashIdx];
+  if (!w) return;
+  TTS.speak(w.w, 0.85, document.getElementById('fc-speak-btn'));
+}
+
+function updateFlashAutoBtn() {
+  const btn = document.getElementById('flash-auto-btn');
+  btn.classList.toggle('active', flashAutoSpeak);
+  btn.setAttribute('aria-pressed', String(flashAutoSpeak));
+  btn.title = flashAutoSpeak ? '切换卡片时自动读单词（点击关闭）' : '已关闭自动发音（点击开启）';
+}
+
+function setFlashCategory(cat, options = {}) {
+  flashCat = cat || 'all';
+  flashWords = flashCat === 'all' ? [...words] : words.filter(w => w.c === flashCat);
+  flashIdx = 0;
+  document.querySelectorAll('#flash-cat-nav .pill').forEach(p => {
+    const active = p.dataset.cat === flashCat;
+    p.classList.toggle('active', active);
+    p.setAttribute('aria-pressed', String(active));
+  });
+  flashRender({ autoSpeak: options.autoSpeak !== false });
+}
+
+function flashOpen() {
+  flashOverlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  updateFlashAutoBtn();
+  setFlashCategory(getHomeActiveCat(), { autoSpeak: true });
+}
+
+function flashClose() {
+  flashOverlay.hidden = true;
+  document.body.style.overflow = '';
+  TTS.stop();
+}
+
+document.getElementById('flash-btn').addEventListener('click', flashOpen);
+document.querySelectorAll('#flash-cat-nav .pill').forEach(p => {
+  p.addEventListener('click', () => setFlashCategory(p.dataset.cat, { autoSpeak: true }));
+});
+document.getElementById('flash-close-btn').addEventListener('click', flashClose);
+document.getElementById('flash-auto-btn').addEventListener('click', () => {
+  flashAutoSpeak = !flashAutoSpeak;
+  try { localStorage.setItem('ogdenFlashAuto', flashAutoSpeak ? '1' : '0'); } catch (e) {}
+  updateFlashAutoBtn();
+  if (flashAutoSpeak) flashSpeakCurrent(); else TTS.stop();
+});
+
+// 翻面：按钮/卡片点击都要生效（原版的 .flash-flip-btn / .flash-back-flip / 卡身点击）
+function flashToggleFlip() {
+  flashCardWrap.classList.toggle('flipped');
+}
+flashCardWrap.addEventListener('click', e => {
+  if (e.target.closest('.flash-flip-btn, .flash-back-flip')) { flashToggleFlip(); return; }
+  if (e.target.closest('.speak, .speak-text, .sp-word')) return;   // 发音按钮不触发翻面
+  if (e.target.closest('.flash-front')) flashToggleFlip();
+});
+document.getElementById('fc-speak-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  flashSpeakCurrent();
+});
+document.getElementById('flash-prev').addEventListener('click', () => {
+  if (flashIdx > 0) { flashIdx--; flashRender({ autoSpeak: true }); }
+});
+document.getElementById('flash-next').addEventListener('click', () => {
+  if (flashIdx < flashWords.length - 1) { flashIdx++; flashRender({ autoSpeak: true }); }
+  else { flashIdx = 0; flashRender({ autoSpeak: true }); } // 循环
+});
+document.getElementById('flash-shuffle-btn').addEventListener('click', () => {
+  for (let i = flashWords.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [flashWords[i], flashWords[j]] = [flashWords[j], flashWords[i]];
+  }
+  flashIdx = 0;
+  flashRender({ autoSpeak: true });
+});
+
+/* ====== 键盘快捷键 ====== */
+document.addEventListener('keydown', e => {
+  if (!flashOverlay.hidden) {
+    if (e.key === 'ArrowRight') { document.getElementById('flash-next').click(); }
+    else if (e.key === 'ArrowLeft') { document.getElementById('flash-prev').click(); }
+    else if (e.key === ' ' || e.key === 'Enter') {
+      if (e.target.closest && e.target.closest('button, input, textarea, select, a')) return;
+      e.preventDefault(); flashCardWrap.classList.toggle('flipped');
+    }
+    else if (e.key === 'Escape') { flashClose(); }
+  } else {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault(); document.getElementById('q').focus();
+    }
+    if (e.key === 'Escape') {
+      document.getElementById('q').value = ''; filter(); document.getElementById('q').blur();
+    }
+  }
+});
+
+/* ====== PWA Service Worker（仅 http(s) 下生效，file:// 直开自动跳过） ====== */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+accentGroup.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.accent === TTS.getAccent()));
+const savedZh = (() => { try { return localStorage.getItem('ogdenZhMode'); } catch (e) { return null; } })();
+if (savedZh === 'hant') {
+  loadOpenCC().then(() => { zhMode = 'hant'; applyZhModeToDom(); }).catch(() => {});
+} else {
+  document.querySelectorAll('#hans-group button').forEach(x => x.classList.toggle('active', x.dataset.mode === 'hans'));
+}
+</script>
+</body>
+</html>

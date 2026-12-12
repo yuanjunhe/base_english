@@ -1,0 +1,15 @@
+# Azure 语音服务密钥 —— 绝不入库
+app/azure_config.json
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# 音频缓存（可随时用 --warm-offline 重新生成，且仓库不宜存几百 MB 音频）
+app/audio/
+
+# 临时/测试产物
+*.log

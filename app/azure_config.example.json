@@ -1,0 +1,5 @@
+{
+  "_说明": "复制此文件为 azure_config.json 并填入你的 Azure 语音服务密钥。免费 F0 层每月 50 万字符，个人学习用不完。获取方式见 README「Azure 语音配置」一节。",
+  "key": "在这里粘贴你的Azure密钥",
+  "region": "eastasia"
+}
