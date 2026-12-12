@@ -1,8 +1,8 @@
-# Ogden 850 学习手册
+# 850 最基础单词 学习手册
 
-一个**完全本地运行**的 Ogden's Basic English 850 词学习网站 —— 零框架、零构建、零 API Key、零费用。
+一个**完全本地运行**的 Basic English 850 词学习网站 —— 零框架、零构建、零 API Key、零费用。
 
-参考 [ogden.munch.love](https://ogden.munch.love) 的功能形态实现，词表为公有领域的 C.K. Ogden《Basic English: A General Introduction with Rules and Grammar》(1930) 标准 850 词表，全部释义与例句为独立编写。
+词表为公有领域的 C.K. Ogden《Basic English: A General Introduction with Rules and Grammar》(1930) 标准 850 词表，全部释义与例句为独立编写。
 
 ## 快速开始
 
