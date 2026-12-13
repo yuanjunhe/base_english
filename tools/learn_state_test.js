@@ -58,7 +58,8 @@ global.document = {
   getElementById(id) { return els[id] || (els[id] = mkEl(id)); },
   querySelector(sel) {
     if (sel === '.footer-danger') return footerDanger;
-    return { dataset: { cat: 'all' } };
+    if (sel === '[data-learn-switch-back]') return null;   // stub 下背面开关不渲染
+    return { dataset: { cat: 'all' }, querySelectorAll() { return []; } };
   },
   querySelectorAll(sel) {
     if (sel.startsWith('#pills')) return pills;

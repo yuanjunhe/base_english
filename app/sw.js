@@ -1,5 +1,5 @@
 /* Service Worker：让本站安装到手机后可完全离线使用 */
-const CACHE_NAME = 'ogden-pwa-v20';
+const CACHE_NAME = 'ogden-pwa-v22';
 const CORE_ASSETS = [
   './',
   './index.html',

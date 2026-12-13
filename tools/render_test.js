@@ -23,7 +23,10 @@ function el(id) {
 const els = {};
 global.document = {
   getElementById(id) { return els[id] || (els[id] = el(id)); },
-  querySelector() { return { dataset: { cat: 'all' } }; },
+  querySelector(sel) {
+    if (sel === '[data-learn-switch-back]') return null;   // stub 下背面开关不渲染
+    return { dataset: { cat: 'all' }, querySelectorAll() { return []; } };
+  },
   querySelectorAll() { return []; },
   addEventListener() {},
   createElement() { return el('tmp'); },

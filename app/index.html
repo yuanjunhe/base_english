@@ -457,13 +457,27 @@ main { padding: 0 2px 32px; }
   align-items: flex-start; justify-content: flex-start;
   overflow-y: auto; -webkit-overflow-scrolling: touch; cursor: default; text-align: left;
 }
-/* 卡片正面上方的学习状态开关 */
+/* 卡片正面/背面的学习状态开关：走 flex 正常流（absolute 会创建层叠上下文，
+   使 Safari 对 backface-visibility 失效 → 翻面后正面内容镜像穿透显示） */
+.flash-learn-top {
+  position: absolute; top: 14px; left: 0; right: 0;
+  display: flex; justify-content: center;
+  pointer-events: none;
+}
+.flash-learn-top .flash-card-learn { pointer-events: auto; }
 .flash-card-learn {
-  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-  background: var(--bg); z-index: 2;
+  margin: 0;
 }
 .flash-card-learn button {
   font-size: 11px; padding: 3px 12px; min-height: 26px;
+}
+.flash-back-learn-row {
+  width: 100%; display: flex; justify-content: center;
+  margin: 0 0 10px;
+}
+.flash-back-learn-row .flash-card-learn {
+  position: static;   /* 背面顶部内联，不覆盖内容 */
+  transform: none;
 }
 .flash-word-big {
   font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
@@ -712,9 +726,11 @@ footer a { color: var(--ink-mid); }
       <div class="flash-card-inner" id="flash-card">
         <div class="flash-face flash-front">
           <button class="flash-speak-front" id="fc-speak-btn" aria-label="发音"></button>
-          <div class="toggle-group flash-card-learn" id="flash-learn-group" title="本词学习状态">
-            <button data-state="unlearned" class="active">未学</button>
-            <button data-state="learned">已学</button>
+          <div class="flash-learn-top">
+            <div class="toggle-group flash-card-learn" id="flash-learn-group" title="本词学习状态">
+              <button data-state="unlearned" class="active">未学</button>
+              <button data-state="learned">已学</button>
+            </div>
           </div>
           <button class="flash-word-big speak-text" id="fc-word" data-text="" data-rate="0.85" aria-label="读单词">...</button>
           <div class="flash-cat-badge" id="fc-cat"></div>
@@ -744,8 +760,8 @@ footer a { color: var(--ink-mid); }
   }
 })();
 </script>
-<script src="data.js?v=20"></script>
-<script src="tts.js?v=20"></script>
+<script src="data.js?v=22"></script>
+<script src="tts.js?v=22"></script>
 <script>
 /* ====== 基础数据 ====== */
 const TAGS = { op: 'OP', gt: 'GT', pt: 'PT', qg: 'QG', qo: 'OPP' };
@@ -1071,7 +1087,7 @@ document.addEventListener('click', e => {
     return;
   }
   const speakBtn = e.target.closest('.speak');
-  if (speakBtn && !speakBtn.closest('.flash-overlay')) {
+  if (speakBtn && !speakBtn.id) {   // 闪卡正面的 fc-speak-btn 有专用 handler，其余（含背面）都走这里
     e.stopPropagation();
     const text = speakBtn.dataset.text;
     const rate = parseFloat(speakBtn.dataset.rate) || 1.0;
@@ -1130,12 +1146,17 @@ function flashBuildBack(w) {
   const coreStr = w.core ? `<div class="flash-back-core"><span>核心意象 Core Sense</span><div data-zh="${escapeAttr(w.core)}">${toDisplayZh(w.core)}</div></div>` : '';
   const synsHtml = (w.s || []).map(s => `<button class="flash-back-syn speak-text" data-text="${escapeAttr(s)}" data-rate="0.85" aria-label="读近义词">${s}</button>`).join('');
   const zhTxt = toDisplayZh(w.zh);
+  const learned = isLearned(w.w);
+  const learnToggle = `<div class="flash-back-learn-row"><div class="toggle-group flash-card-learn" data-learn-switch-back="${escapeAttr(w.w)}" title="本词学习状态">
+      <button data-state="unlearned" class="${learned ? '' : 'active'}">未学</button>
+      <button data-state="learned" class="${learned ? 'active' : ''}">已学</button>
+    </div></div>`;
   const spkWord = `<div class="flash-back-word">${spk(w.w, 0.85, '读单词')}<button class="speak-text" data-text="${escapeAttr(w.w)}" data-rate="0.85" aria-label="读单词">${w.w}</button></div>`;
   const ipaStr = w.ipa ? `<div class="flash-back-ipa">${w.ipa}</div>` : '';
   const defStr = `<div class="flash-back-def"><span class="flash-back-def-label">英文释义 <em>Definition</em></span><div class="flash-back-en">${spk(w.en, 0.9, '读释义')}<span>${w.en}</span></div></div>`;
   const exStr = `<div class="flash-back-ex">${spk(w.ex, 1.0, '读例句')}<div class="en">${w.ex}</div><small data-zh="${escapeAttr(w.exz)}">${toDisplayZh(w.exz)}</small></div>`;
   const synStr = synsHtml ? `<div class="flash-back-syns"><span class="flash-back-syns-label">近义词</span>${synsHtml}</div>` : '';
-  return `${spkWord}${ipaStr}<div class="flash-back-zh" data-zh="${escapeAttr(w.zh)}">${zhTxt}</div>${coreStr}${defStr}${exStr}${synStr}<button class="flash-back-flip" type="button">回到正面</button>`;
+  return `${learnToggle}${spkWord}${ipaStr}<div class="flash-back-zh" data-zh="${escapeAttr(w.zh)}">${zhTxt}</div>${coreStr}${defStr}${exStr}${synStr}<button class="flash-back-flip" type="button">回到正面</button>`;
 }
 
 function flashRender(options = {}) {
@@ -1160,11 +1181,23 @@ function flashRender(options = {}) {
   if (options.autoSpeak && flashAutoSpeak) flashSpeakCurrent();
 }
 
-// 闪卡顶栏中间的学习状态开关：跟随当前词，手动切换
+// 学习状态开关（正面 + 背面各一处）：跟随当前词，手动切换
 function updateFlashLearnToggle(word) {
   const state = isLearned(word) ? 'learned' : 'unlearned';
   document.querySelectorAll('#flash-learn-group button').forEach(b =>
     b.classList.toggle('active', b.dataset.state === state));
+  // 背面开关（动态生成）
+  const backSwitch = document.querySelector('[data-learn-switch-back]');
+  if (backSwitch) backSwitch.querySelectorAll('button').forEach(b =>
+    b.classList.toggle('active', b.dataset.state === state));
+}
+
+function setWordLearnState(word, toLearned) {
+  if (toLearned === isLearned(word)) return;
+  if (toLearned) learnedSet.add(word); else learnedSet.delete(word);
+  saveLearned();
+  updateFlashLearnToggle(word);
+  updatePillCounts();
 }
 
 document.getElementById('flash-learn-group').addEventListener('click', e => {
@@ -1172,13 +1205,19 @@ document.getElementById('flash-learn-group').addEventListener('click', e => {
   if (!b) return;
   const w = flashWords[flashIdx];
   if (!w) return;
-  const toLearned = b.dataset.state === 'learned';
-  if (toLearned === isLearned(w.w)) return;   // 状态没变
-  if (toLearned) learnedSet.add(w.w); else learnedSet.delete(w.w);
-  saveLearned();
-  updateFlashLearnToggle(w.w);
-  // 主页若正按状态筛选，同步刷新分类计数（卡片墙在退出闪卡后重渲染）
-  updatePillCounts();
+  setWordLearnState(w.w, b.dataset.state === 'learned');
+});
+
+// 背面开关（flashBuildBack 动态生成，事件委托）
+document.addEventListener('click', e => {
+  const sw = e.target.closest('[data-learn-switch-back]');
+  if (!sw) return;
+  const b = e.target.closest('button[data-state]');
+  if (!b) return;
+  const w = flashWords[flashIdx];
+  if (!w) return;
+  setWordLearnState(w.w, b.dataset.state === 'learned');
+  e.stopPropagation();
 });
 
 function flashSpeakCurrent() {
@@ -1242,7 +1281,7 @@ function flashToggleFlip() {
 }
 flashCardWrap.addEventListener('click', e => {
   if (e.target.closest('.flash-flip-btn, .flash-back-flip')) { flashToggleFlip(); return; }
-  if (e.target.closest('.speak, .speak-text, .sp-word, #flash-learn-group')) return;   // 发音/学习开关不触发翻面
+  if (e.target.closest('.speak, .speak-text, .sp-word, #flash-learn-group, [data-learn-switch-back]')) return;   // 发音/学习开关不触发翻面
   if (e.target.closest('.flash-front')) flashToggleFlip();
 });
 document.getElementById('fc-speak-btn').addEventListener('click', e => {
