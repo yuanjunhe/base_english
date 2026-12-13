@@ -52,9 +52,14 @@ const flashLearnBtns = ['unlearned', 'learned'].map(v => {
   b.dataset.state = v;
   return b;
 });
+const footerDanger = mkEl('footer-danger');
+footerDanger.hidden = false;
 global.document = {
   getElementById(id) { return els[id] || (els[id] = mkEl(id)); },
-  querySelector() { return { dataset: { cat: 'all' } }; },
+  querySelector(sel) {
+    if (sel === '.footer-danger') return footerDanger;
+    return { dataset: { cat: 'all' } };
+  },
   querySelectorAll(sel) {
     if (sel.startsWith('#pills')) return pills;
     if (sel.startsWith('#learn-group')) return learnBtns;
@@ -100,6 +105,7 @@ function clickBtn(containerEl, btn) {
 clickBtn(els['learn-group'], learnBtns[1]);
 console.log('切未学后 learnFilter =', vm.runInContext('learnFilter', ctx));
 console.log('未学卡片数 =', (els['main'].innerHTML.match(/class="card"/g) || []).length, '(应为 850)');
+console.log('未学状态下页脚重置入口隐藏:', footerDanger.hidden === true, '(应为 true)');
 
 // 3) 在闪卡里把当前词（come）标记已学
 vm.runInContext('flashOpen()', ctx);
@@ -114,9 +120,12 @@ console.log('已学按钮 active:', flashLearnBtns[1]._classes.has('active'));
 // 4) 切主页"已学"筛选：应只有 1 张卡
 clickBtn(els['learn-group'], learnBtns[2]);
 console.log('切已学后 learnFilter =', vm.runInContext('learnFilter', ctx));
+console.log('已学状态下页脚重置入口隐藏:', footerDanger.hidden === true, '(应为 true)');
 const cnt = (els['main'].innerHTML.match(/class="card"/g) || []).length;
 console.log('已学卡片数 =', cnt, '(应为 1)');
 if (cnt !== 1) process.exit(1);
 
-// 5) 分类计数联动：op 计数应为 0（come 是 op，已学 1 个…… 看 come 的分类）
+// 5) 切回"所有"：入口重新可见
+clickBtn(els['learn-group'], learnBtns[0]);
+console.log('所有状态下页脚重置入口可见:', footerDanger.hidden === false, '(应为 true)');
 console.log('OK');

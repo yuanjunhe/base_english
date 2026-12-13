@@ -554,6 +554,41 @@ main { padding: 0 2px 32px; }
 /* ============ 页脚 ============ */
 footer { padding: 40px 0 30px; text-align: center; color: var(--ink-faint); font-size: 12px; }
 footer a { color: var(--ink-mid); }
+.footer-danger { margin-top: 14px; font-size: 11px; }
+.footer-danger a { color: var(--ink-faint); text-decoration: none; opacity: .6; }
+.footer-danger a:hover { opacity: 1; color: #f87171; }
+#restore-progress-link { color: var(--gt) !important; opacity: .8 !important; }
+
+/* 页内确认弹层 */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow-soft), 0 20px 50px rgba(0,0,0,.25);
+  padding: 24px; width: min(380px, 100%);
+}
+.modal h3 { font-family: 'Cormorant Garamond', 'Noto Serif SC', serif; font-size: 20px; margin-bottom: 10px; }
+.modal p { font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
+.modal .modal-hint b { color: var(--op); }
+.modal input {
+  width: 100%; padding: 9px 12px; margin: 4px 0 14px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink); font: inherit; outline: none;
+}
+.modal input:focus { border-color: var(--ink-faint); }
+.modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-btns button {
+  font: inherit; font-size: 13px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--ink-soft);
+  transition: all .15s;
+}
+.modal-btns button:hover { color: var(--ink); border-color: var(--ink-faint); }
+#reset-confirm-btn { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+#reset-confirm-btn:disabled { opacity: .35; cursor: not-allowed; }
+#reset-confirm-btn:not(:disabled):hover { background: #dc2626; border-color: #dc2626; }
 
 /* 主题切换渐隐 */
 .theme-fade {
@@ -623,7 +658,25 @@ footer a { color: var(--ink-mid); }
 
 <footer>
   依据 C.K. Ogden《Basic English: A General Introduction with Rules and Grammar》(1930) 词表 · 本地离线运行
+  <div class="footer-danger">
+    <a href="#" id="reset-progress-link">重置学习进度</a>
+    <a href="#" id="restore-progress-link" hidden></a>
+  </div>
 </footer>
+
+<!-- 重置学习进度：页内确认弹层（输入"重置"二字才生效） -->
+<div class="modal-backdrop" id="reset-modal" hidden>
+  <div class="modal">
+    <h3>重置学习进度</h3>
+    <p id="reset-modal-text">将清除所有已学标记，此操作不可常规撤销。</p>
+    <p class="modal-hint">输入 <b>重置</b> 两字以确认：</p>
+    <input type="text" id="reset-confirm-input" autocomplete="off" placeholder="重置">
+    <div class="modal-btns">
+      <button type="button" id="reset-cancel-btn">取消</button>
+      <button type="button" id="reset-confirm-btn" disabled>确认重置</button>
+    </div>
+  </div>
+</div>
 
 </div>
 
@@ -691,8 +744,8 @@ footer a { color: var(--ink-mid); }
   }
 })();
 </script>
-<script src="data.js?v=18"></script>
-<script src="tts.js?v=18"></script>
+<script src="data.js?v=20"></script>
+<script src="tts.js?v=20"></script>
 <script>
 /* ====== 基础数据 ====== */
 const TAGS = { op: 'OP', gt: 'GT', pt: 'PT', qg: 'QG', qo: 'OPP' };
@@ -792,6 +845,9 @@ function updatePillCounts() {
     const n = p.querySelector('.n');
     if (n) n.textContent = cnt[p.dataset.cat];
   });
+  // 页脚重置/恢复入口只在"所有"筛选状态下可见
+  const footerDanger = document.querySelector('.footer-danger');
+  if (footerDanger) footerDanger.hidden = learnFilter !== 'all';
 }
 
 function render(words) {
@@ -870,6 +926,85 @@ learnGroup.querySelectorAll('button').forEach(x =>
   x.classList.toggle('active', x.dataset.learn === learnFilter));
 
 /* 学习状态开关只在闪卡（"打开的卡片"）顶栏：#flash-learn-group，见下方闪卡逻辑 */
+
+/* ====== 重置学习进度（页脚入口 · 四道防线）======
+   1. 输入"重置"两字才生效；失焦/取消即作废
+   2. 弹层明示将清除的标记数量与不可逆性
+   3. 确认时自动快照到 ogdenLearnedBackup，页脚出现"恢复上次重置"
+   4. 全站仅此一个入口，无快捷键、无闪卡路径 */
+const resetModal = document.getElementById('reset-modal');
+const resetInput = document.getElementById('reset-confirm-input');
+const resetConfirmBtn = document.getElementById('reset-confirm-btn');
+const resetModalText = document.getElementById('reset-modal-text');
+const restoreLink = document.getElementById('restore-progress-link');
+
+function updateRestoreLink() {
+  let backup = null;
+  try { backup = JSON.parse(localStorage.getItem('ogdenLearnedBackup') || 'null'); } catch (e) {}
+  if (backup && Array.isArray(backup.words)) {
+    const d = new Date(backup.time);
+    restoreLink.textContent = `恢复上次重置（${backup.words.length} 词 · ${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}）`;
+    restoreLink.hidden = false;
+  } else {
+    restoreLink.hidden = true;
+  }
+}
+updateRestoreLink();
+
+document.getElementById('reset-progress-link').addEventListener('click', e => {
+  e.preventDefault();
+  const n = learnedSet.size;
+  if (n === 0) return;   // 没有已学标记，无需重置
+  resetModalText.textContent = `将清除 ${n} 个已学标记，此操作不可常规撤销（重置前会自动留一份快照，可从页脚恢复）。`;
+  resetInput.value = '';
+  resetConfirmBtn.disabled = true;
+  resetModal.hidden = false;
+  resetInput.focus();
+});
+
+resetInput.addEventListener('input', () => {
+  resetConfirmBtn.disabled = resetInput.value.trim() !== '重置';
+});
+resetInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !resetConfirmBtn.disabled) resetConfirmBtn.click();
+  if (e.key === 'Escape') resetModal.hidden = true;
+});
+
+function closeResetModal() { resetModal.hidden = true; }
+document.getElementById('reset-cancel-btn').addEventListener('click', closeResetModal);
+resetModal.addEventListener('click', e => { if (e.target === resetModal) closeResetModal(); });
+
+resetConfirmBtn.addEventListener('click', () => {
+  if (resetInput.value.trim() !== '重置') return;   // 双保险
+  // 快照
+  try {
+    localStorage.setItem('ogdenLearnedBackup', JSON.stringify({
+      time: Date.now(),
+      words: [...learnedSet],
+    }));
+  } catch (err) {}
+  learnedSet.clear();
+  saveLearned();
+  updateRestoreLink();
+  updatePillCounts();
+  closeResetModal();
+  render(wordsForCurrentFilter());
+  filter();
+});
+
+restoreLink.addEventListener('click', e => {
+  e.preventDefault();
+  let backup = null;
+  try { backup = JSON.parse(localStorage.getItem('ogdenLearnedBackup') || 'null'); } catch (err) {}
+  if (!backup || !Array.isArray(backup.words)) return;
+  for (const w of backup.words) learnedSet.add(w);
+  saveLearned();
+  try { localStorage.removeItem('ogdenLearnedBackup'); } catch (err) {}
+  updateRestoreLink();
+  updatePillCounts();
+  render(wordsForCurrentFilter());
+  filter();
+});
 
 /* ====== 搜索 / 分类过滤 ====== */
 function filter() {
