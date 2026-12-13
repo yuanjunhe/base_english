@@ -381,9 +381,13 @@ main { padding: 0 2px 32px; }
 .flash-overlay[hidden] { display: none; }
 .flash-topbar {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
   padding: 14px 20px; border-bottom: 1px solid var(--line); flex-shrink: 0;
 }
-.flash-progress { font-size: 13px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.flash-progress { font-size: 13px; color: var(--ink-faint); font-variant-numeric: tabular-nums; min-width: 70px; }
+.flash-card-learn button.active[data-state="learned"] {
+  background: var(--gt); color: #fff; border-color: var(--gt);
+}
 .flash-topbar-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .flash-topbar-btns button {
   display: inline-flex; align-items: center; gap: 5px;
@@ -452,6 +456,14 @@ main { padding: 0 2px 32px; }
   transform: rotateY(180deg);
   align-items: flex-start; justify-content: flex-start;
   overflow-y: auto; -webkit-overflow-scrolling: touch; cursor: default; text-align: left;
+}
+/* 卡片正面上方的学习状态开关 */
+.flash-card-learn {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  background: var(--bg); z-index: 2;
+}
+.flash-card-learn button {
+  font-size: 11px; padding: 3px 12px; min-height: 26px;
 }
 .flash-word-big {
   font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
@@ -593,6 +605,11 @@ footer a { color: var(--ink-mid); }
         <button data-mode="hans" class="active">简</button>
         <button data-mode="hant">繁</button>
       </div>
+      <div class="toggle-group" id="learn-group" title="按学习状态筛选">
+        <button data-learn="all" class="active">所有</button>
+        <button data-learn="unlearned">未学</button>
+        <button data-learn="learned">已学</button>
+      </div>
       <button class="flash-btn" id="flash-btn" aria-label="打开卡片练习">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>
         <span>卡片</span>
@@ -642,6 +659,10 @@ footer a { color: var(--ink-mid); }
       <div class="flash-card-inner" id="flash-card">
         <div class="flash-face flash-front">
           <button class="flash-speak-front" id="fc-speak-btn" aria-label="发音"></button>
+          <div class="toggle-group flash-card-learn" id="flash-learn-group" title="本词学习状态">
+            <button data-state="unlearned" class="active">未学</button>
+            <button data-state="learned">已学</button>
+          </div>
           <button class="flash-word-big speak-text" id="fc-word" data-text="" data-rate="0.85" aria-label="读单词">...</button>
           <div class="flash-cat-badge" id="fc-cat"></div>
           <button class="flash-flip-btn" type="button">查看释义</button>
@@ -670,8 +691,8 @@ footer a { color: var(--ink-mid); }
   }
 })();
 </script>
-<script src="data.js?v=7"></script>
-<script src="tts.js?v=7"></script>
+<script src="data.js?v=18"></script>
+<script src="tts.js?v=18"></script>
 <script>
 /* ====== 基础数据 ====== */
 const TAGS = { op: 'OP', gt: 'GT', pt: 'PT', qg: 'QG', qo: 'OPP' };
@@ -738,6 +759,41 @@ document.getElementById('hans-group').addEventListener('click', async e => {
 /* ====== 渲染全部词卡 ====== */
 const words = WORDS;
 
+/* ====== 学习状态（已学集合，localStorage 持久化） ====== */
+const learnedSet = (() => {
+  try { return new Set(JSON.parse(localStorage.getItem('ogdenLearned') || '[]')); }
+  catch (e) { return new Set(); }
+})();
+function saveLearned() {
+  try { localStorage.setItem('ogdenLearned', JSON.stringify([...learnedSet])); } catch (e) {}
+}
+function isLearned(w) { return learnedSet.has(w); }
+
+// 主页筛选状态：all / unlearned / learned
+let learnFilter = (() => {
+  try {
+    const v = localStorage.getItem('ogdenLearnFilter');
+    return (v === 'learned' || v === 'unlearned') ? v : 'all';
+  } catch (e) { return 'all'; }
+})();
+
+function wordsForCurrentFilter() {
+  if (learnFilter === 'learned') return words.filter(w => isLearned(w.w));
+  if (learnFilter === 'unlearned') return words.filter(w => !isLearned(w.w));
+  return words;
+}
+
+// 主页分类胶囊计数随筛选状态变化
+function updatePillCounts() {
+  const src = wordsForCurrentFilter();
+  const cnt = { all: src.length, op: 0, gt: 0, pt: 0, qg: 0, qo: 0 };
+  for (const w of src) cnt[w.c]++;
+  document.querySelectorAll('#pills .pill').forEach(p => {
+    const n = p.querySelector('.n');
+    if (n) n.textContent = cnt[p.dataset.cat];
+  });
+}
+
 function render(words) {
   const grids = { op: [], gt: [], pt: [], qg: [], qo: [] };
   for (const w of words) {
@@ -791,7 +847,29 @@ function render(words) {
   }
   main.innerHTML = html;
 }
-render(words);
+
+// 首次渲染用筛选后的词表；之后状态切换时整体重渲染
+render(wordsForCurrentFilter());
+updatePillCounts();
+
+/* ====== 主页学习状态筛选（所有/未学/已学） ====== */
+const learnGroup = document.getElementById('learn-group');
+learnGroup.addEventListener('click', e => {
+  const b = e.target.closest('button[data-learn]');
+  if (!b) return;
+  const v = b.dataset.learn;
+  if (v === learnFilter) return;
+  learnFilter = v;
+  try { localStorage.setItem('ogdenLearnFilter', learnFilter); } catch (err) {}
+  learnGroup.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.learn === learnFilter));
+  updatePillCounts();
+  render(wordsForCurrentFilter());
+  filter();   // 应用搜索词
+});
+learnGroup.querySelectorAll('button').forEach(x =>
+  x.classList.toggle('active', x.dataset.learn === learnFilter));
+
+/* 学习状态开关只在闪卡（"打开的卡片"）顶栏：#flash-learn-group，见下方闪卡逻辑 */
 
 /* ====== 搜索 / 分类过滤 ====== */
 function filter() {
@@ -943,8 +1021,30 @@ function flashRender(options = {}) {
   document.getElementById('flash-counter').textContent = prog;
   const fill = document.getElementById('flash-progressbar-fill');
   if (fill) fill.style.width = ((flashIdx + 1) / flashWords.length * 100) + '%';
+  updateFlashLearnToggle(w.w);
   if (options.autoSpeak && flashAutoSpeak) flashSpeakCurrent();
 }
+
+// 闪卡顶栏中间的学习状态开关：跟随当前词，手动切换
+function updateFlashLearnToggle(word) {
+  const state = isLearned(word) ? 'learned' : 'unlearned';
+  document.querySelectorAll('#flash-learn-group button').forEach(b =>
+    b.classList.toggle('active', b.dataset.state === state));
+}
+
+document.getElementById('flash-learn-group').addEventListener('click', e => {
+  const b = e.target.closest('button[data-state]');
+  if (!b) return;
+  const w = flashWords[flashIdx];
+  if (!w) return;
+  const toLearned = b.dataset.state === 'learned';
+  if (toLearned === isLearned(w.w)) return;   // 状态没变
+  if (toLearned) learnedSet.add(w.w); else learnedSet.delete(w.w);
+  saveLearned();
+  updateFlashLearnToggle(w.w);
+  // 主页若正按状态筛选，同步刷新分类计数（卡片墙在退出闪卡后重渲染）
+  updatePillCounts();
+});
 
 function flashSpeakCurrent() {
   const w = flashWords[flashIdx];
@@ -961,7 +1061,9 @@ function updateFlashAutoBtn() {
 
 function setFlashCategory(cat, options = {}) {
   flashCat = cat || 'all';
-  flashWords = flashCat === 'all' ? [...words] : words.filter(w => w.c === flashCat);
+  // 闪卡范围 = 分类 × 主页当前的学习状态筛选（与主页所见一致）
+  let pool = wordsForCurrentFilter();
+  flashWords = flashCat === 'all' ? pool : pool.filter(w => w.c === flashCat);
   flashIdx = 0;
   document.querySelectorAll('#flash-cat-nav .pill').forEach(p => {
     const active = p.dataset.cat === flashCat;
@@ -982,6 +1084,9 @@ function flashClose() {
   flashOverlay.hidden = true;
   document.body.style.overflow = '';
   TTS.stop();
+  // 学习状态可能已在闪卡里改过：按当前筛选重渲染主页卡片墙
+  render(wordsForCurrentFilter());
+  filter();
 }
 
 document.getElementById('flash-btn').addEventListener('click', flashOpen);
@@ -1002,7 +1107,7 @@ function flashToggleFlip() {
 }
 flashCardWrap.addEventListener('click', e => {
   if (e.target.closest('.flash-flip-btn, .flash-back-flip')) { flashToggleFlip(); return; }
-  if (e.target.closest('.speak, .speak-text, .sp-word')) return;   // 发音按钮不触发翻面
+  if (e.target.closest('.speak, .speak-text, .sp-word, #flash-learn-group')) return;   // 发音/学习开关不触发翻面
   if (e.target.closest('.flash-front')) flashToggleFlip();
 });
 document.getElementById('fc-speak-btn').addEventListener('click', e => {

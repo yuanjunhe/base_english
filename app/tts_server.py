@@ -142,7 +142,7 @@ def _warm_batch(jobs, label):
                 f.write(data)
         except Exception as e:
             print(f'  [跳过] {text[:20]}: {e}')
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
         futs = [ex.submit(one, j) for j in jobs]
         for f in concurrent.futures.as_completed(futs):
             done += 1
@@ -198,6 +198,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def handle_tts(self, parsed):
         q = urllib.parse.parse_qs(parsed.query)
+        # 探针请求：直接 200，不合成（页面用它探测服务器是否可用）
+        if q.get('probe', [''])[0] == '1':
+            self.send_response(200)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         text = (q.get('text') or [''])[0].strip()
         accent = (q.get('accent') or ['uk'])[0]
         if accent not in SAY_VOICE:

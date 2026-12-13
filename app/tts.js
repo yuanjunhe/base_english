@@ -1,29 +1,30 @@
 /*
  * TTS 引擎：本地服务器 /api/tts 单一路径，失败才回退浏览器语音
  *
- * - 走 http://localhost:8600 时：所有文本都由服务端合成
- *   （配置了 Azure 则用神经语音 Sonia/Jenny，否则 macOS say 女声 Flo/Samantha），
- *   服务端带缓存，每个文本只读一遍
+ * 关键约束（Safari 自动播放策略）：Audio.play() 必须在用户手势的同步调用栈内，
+ * 一旦经过 await（哪怕是微任务）就会脱离手势上下文而被静默拦截。
+ * 因此 speak() 全程同步：先同步读 serverOk 标志（页面加载时后台探测写入），
+ * 立即 play()；服务器实际失败时由 onerror 降级到浏览器语音。
+ *
+ * - 走 http://localhost:8600 时：所有文本由服务端合成（Azure 神经语音或 macOS say 女声）
  * - 双击 file:// 直开（无服务器）时：直接用浏览器 speechSynthesis，偏好女声
  */
 
 const TTS = (() => {
   let audioSource = localStorage.getItem('ogdenAccent') || 'uk';
-  let serverOk = null;          // null=未探测, true=服务器可用, false=不可用
+  let serverOk = null;          // null=未探测, true=服务器可用, false=不可用（后台探测写入）
   let currentAudio = null;
   let currentBtn = null;
 
-  // ---------- 探测服务器 /api/tts 是否可用（只探一次） ----------
-  async function probeServer() {
-    if (serverOk !== null) return serverOk;
-    if (typeof location === 'undefined' || !location.protocol.startsWith('http')) { serverOk = false; return false; }
-    try {
-      const r = await fetch('api/tts?text=ok&accent=' + audioSource, { method: 'GET' });
-      serverOk = r.ok;
-    } catch (e) {
+  // ---------- 后台探测（不阻塞 speak）：页面加载后立刻发起，结果写入 serverOk ----------
+  function probeServerAsync() {
+    if (typeof location === 'undefined' || !location.protocol.startsWith('http')) {
       serverOk = false;
+      return;
     }
-    return serverOk;
+    fetch('api/tts?probe=1&text=ok&accent=' + audioSource)
+      .then(r => { serverOk = r.ok; })
+      .catch(() => { serverOk = false; });
   }
 
   function serverUrl(text, rate) {
@@ -36,44 +37,99 @@ const TTS = (() => {
 
   // ---------- 浏览器 speechSynthesis（file:// 兜底，偏好女声） ----------
   const FEMALE_HINT = /female|samantha|karen|moira|tessa|fiona|kate|serena|allison|ava|susan|zoe|victoria|flo|shelley|sandy|joanna|stephanie/i;
+  const MALE_HINT = /male|daniel|alex|fred|tom|david|mark|george|james|oliver|rishi|aman|aaron|arthur/i;
 
   function pickVoice(accent) {
     const voices = speechSynthesis.getVoices();
+    if (!voices.length) return null;   // 列表未加载完成——宁可晚说也不用系统默认（可能男声）
     const want = accent === 'us' ? ['en-US', 'en_S'] : ['en-GB', 'en_GB'];
-    for (const lang of want) {
-      const v = voices.find(v => v.lang.replace('_', '-') === lang && FEMALE_HINT.test(v.name));
-      if (v) return v;
-    }
-    for (const lang of want) {
-      const v = voices.find(v => v.lang.replace('_', '-') === lang);
-      if (v) return v;
-    }
-    return voices.find(v => v.lang.startsWith('en') && FEMALE_HINT.test(v.name))
-        || voices.find(v => v.lang.startsWith('en')) || voices[0];
+    const inLang = v => want.some(l => v.lang.replace('_', '-') === l);
+    return voices.find(v => inLang(v) && FEMALE_HINT.test(v.name))
+        || voices.find(v => inLang(v) && !MALE_HINT.test(v.name))
+        || voices.find(v => FEMALE_HINT.test(v.name))
+        || voices.find(v => inLang(v))
+        || voices.find(v => v.lang.startsWith('en') && !MALE_HINT.test(v.name))
+        || null;
   }
 
   function speakBrowser(text, rate, onEnd) {
     try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.voice = pickVoice(audioSource);
-      u.rate = rate;
-      u.onend = onEnd;
-      u.onerror = onEnd;
-      speechSynthesis.speak(u);
+      const start = () => {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const v = pickVoice(audioSource);
+        if (v) u.voice = v;
+        u.rate = rate;
+        u.onend = onEnd;
+        u.onerror = onEnd;
+        speechSynthesis.speak(u);
+      };
+      if (speechSynthesis.getVoices().length) { start(); return; }
+      let waited = 0;
+      const iv = setInterval(() => {
+        waited += 100;
+        if (speechSynthesis.getVoices().length || waited >= 600) { clearInterval(iv); start(); }
+      }, 100);
     } catch (e) { onEnd(); }
   }
 
-  function playUrl(url, onEnded, onFailed) {
-    currentAudio = new Audio(url);
-    currentAudio.onended = onEnded;
-    currentAudio.onerror = onFailed;
-    currentAudio.play().catch(onFailed);
+  // ---------- 播放：fetch → blob → Audio（消除 Safari 连续 Audio 请求的一拍延迟） ----------
+  // 直接 new Audio(url) 在 Safari 下连续点击时会出现"点下一个响上一个"的排队错位；
+  // 改为每次点击立即 fetch 音频（缓存命中 ~5ms），转 blob URL 后再播，且用
+  // AbortController 立即掐断上一次未完成的请求——出声的永远是最后点的那个词。
+  let abortCtrl = null;
+
+  function playFetched(url, onEnded, onFailed) {
+    // 掐断上一次还没完成的 fetch
+    if (abortCtrl) { try { abortCtrl.abort(); } catch (e) {} }
+    const ctrl = new AbortController();
+    abortCtrl = ctrl;
+
+    fetch(url, { signal: ctrl.signal })
+      .then(r => {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.blob();
+      })
+      .then(blob => {
+        if (ctrl.signal.aborted || abortCtrl !== ctrl) return;   // 已被新点击取代
+        const a = new Audio(URL.createObjectURL(blob));
+        currentAudio = a;
+        let finished = false;
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          URL.revokeObjectURL(a.src);
+          if (currentAudio === a) currentAudio = null;
+          onEnded();
+        };
+        const fail = () => {
+          if (finished) return;
+          finished = true;
+          URL.revokeObjectURL(a.src);
+          onFailed();
+        };
+        a.onended = done;
+        a.onerror = fail;
+        a.play().catch(fail);
+      })
+      .catch(err => {
+        if (err && err.name === 'AbortError') return;   // 被新点击掐断，静默
+        onFailed();
+      });
   }
 
-  // ---------- 对外接口 ----------
-  async function speak(text, rate, btn) {
+  // ---------- 对外接口（全同步，保持手势上下文） ----------
+  let lastSpeakKey = '';
+  let lastSpeakTime = 0;
+
+  function speak(text, rate, btn) {
     if (!text) return;
+    const key = text + '|' + rate + '|' + audioSource;
+    const now = Date.now();
+    if (key === lastSpeakKey && now - lastSpeakTime < 200) return;
+    lastSpeakKey = key;
+    lastSpeakTime = now;
+
     stop();
     if (btn) { btn.classList.add('playing'); currentBtn = btn; }
     const clear = () => {
@@ -81,29 +137,38 @@ const TTS = (() => {
       if (currentBtn === btn) currentBtn = null;
     };
 
-    if (await probeServer()) {
-      // 服务器路径：一条链，失败就降浏览器语音（只降一级，不再叠加）
-      playUrl(serverUrl(text, rate), clear, () => speakBrowser(text, rate, clear));
+    // serverOk 尚未探测完成时（页面刚打开就点击）：乐观尝试服务器路径，
+    // 失败由 fetch 失败降级浏览器语音——fetch 不受手势限制，只有 play 受。
+    if (serverOk !== false) {
+      playFetched(serverUrl(text, rate), clear, () => speakBrowser(text, rate, clear));
       return;
     }
     speakBrowser(text, rate, clear);
   }
 
   function stop() {
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    if (abortCtrl) { try { abortCtrl.abort(); } catch (e) {} abortCtrl = null; }
+    if (currentAudio) {
+      const a = currentAudio;
+      currentAudio = null;
+      a.onended = null;
+      a.onerror = null;
+      try { a.pause(); } catch (e) {}
+    }
     try { speechSynthesis.cancel(); } catch (e) {}
     if (currentBtn) { currentBtn.classList.remove('playing'); currentBtn = null; }
   }
 
   function setAccent(a) {
     audioSource = a;
-    serverOk = null;  // 重新探测（缓存键含口音，无需重置也行，但保险起见）
     try { localStorage.setItem('ogdenAccent', a); } catch (e) {}
+    probeServerAsync();   // 口音变了重新探测（缓存键含口音）
   }
   function getAccent() { return audioSource; }
 
-  // voices 列表是异步加载的，触发一次预热
+  // voices 列表是异步加载的，触发一次预热；同时后台探测服务器
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
+  probeServerAsync();
 
   return { speak, stop, setAccent, getAccent };
 })();
