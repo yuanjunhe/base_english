@@ -79,6 +79,8 @@ const TTS = (() => {
   // AbortController 立即掐断上一次未完成的请求——出声的永远是最后点的那个词。
   let abortCtrl = null;
 
+  let currentBlobUrl = null;    // 当前播放中的 blob URL（中断时必须 revoke，否则泄漏）
+
   function playFetched(url, onEnded, onFailed) {
     // 掐断上一次还没完成的 fetch
     if (abortCtrl) { try { abortCtrl.abort(); } catch (e) {} }
@@ -92,20 +94,26 @@ const TTS = (() => {
       })
       .then(blob => {
         if (ctrl.signal.aborted || abortCtrl !== ctrl) return;   // 已被新点击取代
-        const a = new Audio(URL.createObjectURL(blob));
+        const blobUrl = URL.createObjectURL(blob);
+        currentBlobUrl = blobUrl;
+        const a = new Audio(blobUrl);
         currentAudio = a;
         let finished = false;
+        const cleanup = () => {
+          URL.revokeObjectURL(blobUrl);
+          if (currentBlobUrl === blobUrl) currentBlobUrl = null;
+          if (currentAudio === a) currentAudio = null;
+        };
         const done = () => {
           if (finished) return;
           finished = true;
-          URL.revokeObjectURL(a.src);
-          if (currentAudio === a) currentAudio = null;
+          cleanup();
           onEnded();
         };
         const fail = () => {
           if (finished) return;
           finished = true;
-          URL.revokeObjectURL(a.src);
+          cleanup();
           onFailed();
         };
         a.onended = done;
@@ -154,7 +162,9 @@ const TTS = (() => {
       a.onended = null;
       a.onerror = null;
       try { a.pause(); } catch (e) {}
+      try { a.src = ''; a.load(); } catch (e) {}   // 强制释放解码资源
     }
+    if (currentBlobUrl) { try { URL.revokeObjectURL(currentBlobUrl); } catch (e) {} currentBlobUrl = null; }
     try { speechSynthesis.cancel(); } catch (e) {}
     if (currentBtn) { currentBtn.classList.remove('playing'); currentBtn = null; }
   }
